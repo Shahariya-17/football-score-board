@@ -3,6 +3,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import Button from "./components/Button";
 
 const App = () => {
+  const [homeTeam, setHomeTeam] = useState("Home");
+  const [awayTeam, setAwayTeam] = useState("Away");
   const [homeGoals, setHomeGoals] = useState(0);
   const [awayGoals, setAwayGoals] = useState(0);
   const [homeFouls, setHomeFouls] = useState(0);
@@ -31,6 +33,7 @@ const App = () => {
         "⚽ What a goal! The crowd goes wild!",
         "🔥 Brilliant strike from the forward!",
         "💥 Unbelievable finish! Top corner!",
+        "🎯 Perfect placement, keeper had no chance!",
       ],
       foul: [
         "😬 Foul given by the referee.",
@@ -99,12 +102,35 @@ const App = () => {
   return (
     <div className="flex flex-col items-center justify-center min-h-screen bg-gradient-to-br from-emerald-600 via-teal-500 to-cyan-500 text-white p-4">
       <motion.div
-        initial={{ opacity: 0, scale: 0.8 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.6 }}
-        className="bg-white text-gray-900 shadow-2xl rounded-2xl p-8 w-[380px] text-center"
+        initial={{ opacity: 0, scale: 0.8, y: 30 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ duration: 0.6, ease: "easeOut" }}
+        className="bg-white text-gray-900 shadow-2xl rounded-3xl p-8 w-full max-w-md text-center"
       >
-        <h1 className="text-3xl font-bold mb-6">⚽ Football Scoreboard</h1>
+        <motion.h1
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.2 }}
+          className="text-3xl font-extrabold mb-4 text-emerald-600"
+        >
+          ⚽ Football Scoreboard
+        </motion.h1>
+
+        {/* Editable team names */}
+        <div className="flex justify-between mb-6">
+          <input
+            type="text"
+            value={homeTeam}
+            onChange={(e) => setHomeTeam(e.target.value)}
+            className="w-[45%] border-2 border-emerald-400 rounded-xl text-center px-2 py-1 font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-400"
+          />
+          <input
+            type="text"
+            value={awayTeam}
+            onChange={(e) => setAwayTeam(e.target.value)}
+            className="w-[45%] border-2 border-cyan-400 rounded-xl text-center px-2 py-1 font-semibold focus:outline-none focus:ring-2 focus:ring-cyan-400"
+          />
+        </div>
 
         {/* Timer */}
         <motion.div
@@ -115,43 +141,48 @@ const App = () => {
         </motion.div>
 
         {/* Scoreboard */}
-        <div className="flex justify-between text-center mb-6">
+        <div className="flex justify-between items-center text-center mb-6">
           <div>
-            <h2 className="text-xl font-bold text-blue-600">Home</h2>
+            <h2 className="text-xl font-bold text-blue-600">{homeTeam}</h2>
             <p className="text-4xl font-extrabold">{homeGoals}</p>
-            <p className="text-sm text-gray-500">Goals</p>
             <p className="text-sm text-gray-500">Fouls: {homeFouls}</p>
           </div>
+          <p className="text-3xl font-bold text-gray-700">vs</p>
           <div>
-            <h2 className="text-xl font-bold text-red-600">Away</h2>
+            <h2 className="text-xl font-bold text-red-600">{awayTeam}</h2>
             <p className="text-4xl font-extrabold">{awayGoals}</p>
-            <p className="text-sm text-gray-500">Goals</p>
             <p className="text-sm text-gray-500">Fouls: {awayFouls}</p>
           </div>
+        </div>
+
+        {/* Stats */}
+        <div className="flex justify-center gap-6 mb-4">
+          <p className="text-yellow-500 font-semibold">🟨 {yellowCards}</p>
+          <p className="text-red-600 font-semibold">🟥 {redCards}</p>
         </div>
 
         {/* Action buttons */}
         <div className="flex flex-wrap justify-center gap-3 mb-6">
           <Button
-            label="Home Goal"
+            label={`${homeTeam} Goal`}
             icon="🏠"
             onClick={() => addGoal("home")}
             color="bg-green-500 hover:bg-green-600"
           />
           <Button
-            label="Away Goal"
+            label={`${awayTeam} Goal`}
             icon="🚀"
             onClick={() => addGoal("away")}
             color="bg-blue-500 hover:bg-blue-600"
           />
           <Button
-            label="Home Foul"
+            label={`${homeTeam} Foul`}
             icon="🛑"
             onClick={() => addFoul("home")}
             color="bg-yellow-400 hover:bg-yellow-500"
           />
           <Button
-            label="Away Foul"
+            label={`${awayTeam} Foul`}
             icon="⚠️"
             onClick={() => addFoul("away")}
             color="bg-orange-400 hover:bg-orange-500"
@@ -169,13 +200,13 @@ const App = () => {
             color="bg-red-600 hover:bg-red-700"
           />
           <Button
-            label={isRunning ? "Pause Timer" : "Start Timer"}
+            label={isRunning ? "Pause" : "Start"}
             icon="⏱️"
             onClick={toggleTimer}
             color="bg-purple-500 hover:bg-purple-600"
           />
           <Button
-            label="Reset Match"
+            label="Reset"
             icon="🔁"
             onClick={resetMatch}
             color="bg-gray-700 hover:bg-gray-800"
@@ -183,7 +214,7 @@ const App = () => {
         </div>
 
         {/* Animated commentary */}
-        <div className="h-12 mt-4 overflow-hidden">
+        <div className="h-12 overflow-hidden">
           <AnimatePresence mode="wait">
             <motion.p
               key={commentary}
@@ -191,7 +222,7 @@ const App = () => {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -20 }}
               transition={{ duration: 0.4 }}
-              className="text-lg font-medium text-gray-800"
+              className="text-lg font-medium text-gray-800 italic"
             >
               {commentary || "🏁 Match starting soon..."}
             </motion.p>
